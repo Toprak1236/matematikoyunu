@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6. Sınıf Matematik Yarışması</title>
+<style>
+body { font-family: 'Poppins', sans-serif; background: linear-gradient(120deg,#007bff,#00c6ff); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; margin:0;}
+.container { background: rgba(0,0,0,0.5); padding:30px; border-radius:20px; box-shadow:0 0 15px rgba(0,0,0,0.3); max-width:900px; text-align:center;}
+button { background:#00c6ff; color:white; border:none; padding:10px 20px; margin:10px; border-radius:10px; cursor:pointer; font-size:16px; transition:0.3s;}
+button:hover { background:#0099cc;}
+.option { background: rgba(255,255,255,0.1); padding:10px; margin:5px; border-radius:8px; cursor:pointer; transition:background 0.3s;}
+.option:hover { background: rgba(255,255,255,0.3);}
+.hidden { display:none;}
+.player-section { display: inline-block; width: 45%; vertical-align: top; margin:10px; }
+.timer { font-weight:bold; margin-bottom:10px;}
+#feedback { margin-top:20px; font-size:20px; font-weight:bold;}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🧮 6. Sınıf Matematik Yarışması</h1>
+<h3>30 saniye süreli 2 oyunculu yarışma</h3>
+<button id="startBtn">Oyunu Başlat</button>
+
+<div id="game" class="hidden">
+  <div class="player-section">
+    <h3 id="player1"></h3>
+    <div class="timer" id="timer1">30</div>
+    <p id="question1"></p>
+    <div id="options1"></div>
+  </div>
+  <div class="player-section">
+    <h3 id="player2"></h3>
+    <div class="timer" id="timer2">30</div>
+    <p id="question2"></p>
+    <div id="options2"></div>
+  </div>
+  <div id="feedback"></div>
+</div>
+
+<div id="result" class="hidden"></div>
+</div>
+
+<script>
+let players = ["ESLEM","BUĞLEM","SALİHAT","MUSTAFA","SELAMİ","EGE","TOPRAK","EFE","ZEYNEP","SERRA","KAAN","DEFNE","AYŞE","RAYYAN","NiHAT","BERAT","YUSUF","METEHAN","MERYEM","AZRA","HiRANUR","HİRAS","ECEM","ESRA","İKRA","TUĞRA"];
+let remainingPlayers = [...players];
+
+let questionBank = [
+  {q:"Yaşları ortalaması 8 olan 5 kişilik bir gruba 20 yaşında bir kişi daha katılırsa grubun yaş ortalaması ne olur?", options:["9","10","11","12"], answer:0},
+  {q:"Bir sınıfta 10 öğrencinin yaşlarının toplamı 120’dir. Yeni 2 öğrenci geldiğinde yaş ortalaması 12 olduysa, yeni öğrencilerin yaşlarının toplamı kaçtır?", options:["24","22","20","26"], answer:0},
+  {q:"Ortalaması 15 olan 4 öğrencinin yanına 18 yaşındaki biri gelirse yeni ortalama kaç olur?", options:["15.5","16","16.25","16.5"], answer:1},
+  {q:"Ortalaması 20 olan 6 kişilik bir gruba 10 yaşında bir kişi katılırsa yeni ortalama kaç olur?", options:["18","17","19","16"], answer:0},
+  {q:"5 öğrencinin yaş ortalaması 12’dir. Bu grubun yaşlarının toplamı kaçtır?", options:["60","55","50","65"], answer:0},
+  {q:"Yaşları ortalaması 10 olan 3 kişi var. Bunlara 16 yaşında biri katılırsa yeni ortalama kaç olur?", options:["11","12","13","14"], answer:1},
+  {q:"Ortalaması 9 olan 7 kişilik bir grubun yanına 15 yaşında biri gelirse yeni ortalama kaç olur?", options:["10","11","12","9.5"], answer:0},
+  {q:"Ortalaması 18 olan 4 kişi var. Yanlarına 22 yaşında biri katılırsa yeni ortalama kaç olur?", options:["19","20","21","18.5"], answer:0},
+  {q:"Bir grubun yaş ortalaması 14’tür. Grubun 6 üyesi var. Bu grubun toplam yaşları kaçtır?", options:["84","80","90","86"], answer:0},
+  {q:"Ortalaması 16 olan 5 kişilik bir gruba 20 yaşında bir kişi katılırsa yeni ortalama kaç olur?", options:["16.5","17","16.25","17.5"], answer:2},
+  {q:"Ortalaması 12 olan 8 kişilik bir gruba 18 yaşında biri katılırsa yeni ortalama kaç olur?", options:["13","14","12.5","12.75"], answer:2},
+  {q:"Ortalaması 7 olan 3 kişilik bir grup var. 13 yaşında biri gelirse yeni ortalama kaç olur?", options:["8","9","10","7.5"], answer:3},
+  {q:"Ortalaması 11 olan 4 kişiye 17 yaşında biri katılırsa yeni ortalama kaç olur?", options:["12","12.5","13","11.5"], answer:1},
+  {q:"Ortalaması 9 olan 5 kişi var. 15 yaşında biri katılırsa yeni ortalama kaç olur?", options:["10","10.5","11","9.5"], answer:0},
+  {q:"Ortalaması 20 olan 2 kişi var. 30 yaşında biri katılırsa yeni ortalama kaç olur?", options:["23","25","24","22"], answer:2},
+  {q:"12 sayısının çarpanları toplamı kaçtır?", options:["12","16","28","30"], answer:2},
+  {q:"Bir sayının 3’e tam bölünebilmesi için ne gereklidir?", options:["Son rakam 3 olmalı","Rakamları toplamı 3’ün katı olmalı","Çift olmalı","Asal olmalı"], answer:1},
+  {q:"15 sayısının asal çarpanları nelerdir?", options:["3 ve 5","5 ve 15","1 ve 3","2 ve 7"], answer:0},
+  {q:"Bir sayının 10’a bölünebilmesi için son rakamı ne olmalıdır?", options:["1","5","0","2"], answer:2},
+  {q:"Asal sayı nedir?", options:["Yalnız 1’e bölünen sayı","Yalnız kendine bölünen sayı","1 ve kendisinden başka böleni olmayan sayı","Her sayıya bölünebilen sayı"], answer:2},
+  {q:"20 sayısının katları arasında 100 var mı?", options:["Evet","Hayır","Bilmiyorum","Hepsi"], answer:0},
+  {q:"8 ve 12’nin ortak katı nedir?", options:["24","20","12","36"], answer:0},
+  {q:"7 sayısı asal mıdır?", options:["Evet","Hayır","Bazen","Hiçbiri"], answer:0},
+  {q:"6 sayısının asal çarpanları nelerdir?", options:["2 ve 3","1 ve 6","2 ve 6","Hiçbiri"], answer:0},
+  {q:"9 sayısı 3’e bölünebilir mi?", options:["Evet","Hayır","Bilmiyorum","Sadece çift ise"], answer:0},
+  {q:"30 sayısının katları arasında 90 var mı?", options:["Evet","Hayır","Bilmiyorum","Hepsi"], answer:0},
+  {q:"5 ve 10’un ortak katı nedir?", options:["10","15","20","5"], answer:0},
+  {q:"11 sayısı asal mıdır?", options:["Evet","Hayır","Bazen","Hiçbiri"], answer:0},
+  {q:"4 ve 6 sayısının ortak katı kaçtır?", options:["12","24","10","8"], answer:0},
+  {q:"13 sayısı asal mıdır?", options:["Evet","Hayır","Bazen","Hiçbiri"], answer:0},
+  {q:"18 sayısının çarpanları toplamı kaçtır?", options:["21","30","39","40"], answer:2}
+
+];
+
+let timers = [30,30];
+let interval;
+let currentPlayers = [];
+let answers = [null,null];
+
+const startBtn = document.getElementById('startBtn');
+const gameDiv = document.getElementById('game');
+const resultDiv = document.getElementById('result');
+const feedbackDiv = document.getElementById('feedback');
+
+startBtn.addEventListener('click', startGame);
+
+function startGame(){
+  remainingPlayers = [...players];
+  nextQuestion();
+  gameDiv.classList.remove('hidden');
+  startBtn.classList.add('hidden');
+}
+
+function getTwoRandomPlayers(){
+  if(remainingPlayers.length < 2) return remainingPlayers.slice(0,2);
+  let first = Math.floor(Math.random()*remainingPlayers.length);
+  let second;
+  do{ second = Math.floor(Math.random()*remainingPlayers.length); }while(second===first);
+  return [remainingPlayers[first], remainingPlayers[second]];
+}
+
+function nextQuestion(){
+  if(remainingPlayers.length<2 || questionBank.length===0){
+    endGame();
+    return;
+  }
+
+  timers = [30,30];
+  answers = [null,null];
+  feedbackDiv.textContent='';
+
+  document.getElementById('timer1').textContent = timers[0];
+  document.getElementById('timer2').textContent = timers[1];
+
+  currentPlayers = getTwoRandomPlayers();
+  document.getElementById('player1').textContent = currentPlayers[0];
+  document.getElementById('player2').textContent = currentPlayers[1];
+
+  // Sesli çağır
+  currentPlayers.forEach(p=>{
+    let msg = new SpeechSynthesisUtterance("" + p);
+    msg.rate=1; msg.pitch=1;
+    window.speechSynthesis.speak(msg);
+  });
+
+  const qIndex = Math.floor(Math.random()*questionBank.length);
+  const q = questionBank[qIndex];
+  document.getElementById('question1').textContent = q.q;
+  document.getElementById('question2').textContent = q.q;
+
+  renderOptions('1', q, 0);
+  renderOptions('2', q, 1);
+
+  clearInterval(interval);
+  interval = setInterval(()=>{
+    timers[0]--; timers[1]--;
+    document.getElementById('timer1').textContent = timers[0];
+    document.getElementById('timer2').textContent = timers[1];
+    if((timers[0]<=0 && timers[1]<=0) || (answers[0]!=null && answers[1]!=null)){
+      showAnswer(qIndex);
+    }
+  },1000);
+}
+
+function renderOptions(playerNum,q,playerIndex){
+  const container = document.getElementById('options'+playerNum);
+  container.innerHTML='';
+  q.options.forEach((opt,i)=>{
+    const btn = document.createElement('div');
+    btn.textContent = opt;
+    btn.className='option';
+    btn.addEventListener('click', ()=>{
+      if(answers[playerIndex]===null){
+        answers[playerIndex]=i;
+        if(i===q.answer) btn.style.background='green';
+        else btn.style.background='red';
+        // disable diğer seçenekler
+        Array.from(container.children).forEach(c=>c.style.pointerEvents='none');
+        if(answers[0]!=null && answers[1]!=null){
+          showAnswer(q);
+        }
+      }
+    });
+    container.appendChild(btn);
+  });
+}
+
+function showAnswer(q){
+  clearInterval(interval);
+  let correctPlayers = [];
+  if(answers[0]===q.answer) correctPlayers.push(currentPlayers[0]);
+  if(answers[1]===q.answer) correctPlayers.push(currentPlayers[1]);
+
+  feedbackDiv.textContent = `Doğru cevap: ${q.options[q.answer]}. ${correctPlayers.length>0 ? "Doğru bilen: "+correctPlayers.join(", ") : "Kimse doğru bilmedi."}`;
+
+  // Oyuncuları listeden çıkar
+  currentPlayers.forEach(p=>{
+    const index = remainingPlayers.indexOf(p);
+    if(index>-1) remainingPlayers.splice(index,1);
+  });
+
+  questionBank = questionBank.filter(item => item.q !== q.q);
+
+  setTimeout(nextQuestion,4000);
+}
+
+function endGame(){
+  clearInterval(interval);
+  gameDiv.classList.add('hidden');
+  resultDiv.classList.remove('hidden');
+  resultDiv.innerHTML=`<h2>Yarışma Bitti!</h2><button onclick='location.reload()'>Tekrar Oyna</button>`;
+}
+</script>
+</body>
+</html>
